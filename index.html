@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Timetable">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
 <title>Year 3 Timetable</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,27 +91,32 @@
   [data-theme="dark"] .icon-sun { opacity: 1; }
   [data-theme="dark"] .icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.4); }
 
-  /* NOW panel */
-  #statusHost { overflow: hidden; }
-  .now-panel { margin-top: 22px; background: var(--card); border: 1px solid var(--card-border); border-radius: 22px; box-shadow: var(--shadow); padding: 20px 20px 18px; position: relative; overflow: hidden; transition: background 0.5s var(--ease), border-color 0.5s var(--ease); }
-  .np-flag { display: inline-flex; align-items: center; gap: 7px; font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
-  .np-flag .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: ping 2s var(--ease) infinite; }
   @keyframes ping { 0% { box-shadow: 0 0 0 0 var(--accent-line); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-  .np-code { font-family: "Fraunces", serif; font-size: 27px; font-weight: 500; line-height: 1.05; letter-spacing: -0.005em; }
-  .np-code .soft { color: var(--ink-faint); font-weight: 400; }
-  .np-meta { margin-top: 7px; font-size: 13px; color: var(--ink-soft); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .np-meta b { color: var(--ink); font-weight: 600; }
-  .np-dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-faint); }
-  .np-bar-wrap { margin-top: 16px; }
-  .np-bar-top { display: flex; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 7px; }
-  .np-track { height: 6px; border-radius: 4px; background: var(--track); overflow: hidden; position: relative; }
-  .np-fill { height: 100%; border-radius: 4px; background: var(--accent); width: 0%; transition: width 1s var(--spring-soft); }
-  .np-fill.brk { background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 11px); opacity: 0.7; }
-  .np-chips { margin-top: 15px; display: flex; flex-wrap: wrap; gap: 6px; }
 
-  .day-summary { margin-top: 22px; background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; box-shadow: var(--shadow); padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; transition: background 0.5s var(--ease), border-color 0.5s var(--ease); }
-  .ds-left { font-family: "Fraunces", serif; font-size: 17px; font-weight: 500; }
-  .ds-right { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.04em; color: var(--ink-soft); }
+  /* transient glance toast — docked top-right, fixed, never affects layout */
+  .toast-dock {
+    position: fixed; z-index: 40; pointer-events: none;
+    top: calc(env(safe-area-inset-top) + 106px);
+    right: max(40px, calc((100% - 480px) / 2 + 40px));
+    width: max-content; max-width: min(216px, 60vw);
+    perspective: 500px;
+  }
+  .toast {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    background: var(--glass); -webkit-backdrop-filter: saturate(1.5) blur(22px); backdrop-filter: saturate(1.5) blur(22px);
+    border: 1px solid var(--card-border); border-radius: 15px; box-shadow: var(--shadow);
+    padding: 10px 13px 10px 12px; pointer-events: none; cursor: default;
+    opacity: 0; transform: translateY(-12px) scale(0.95); transform-origin: top right;
+    transition: opacity 0.28s var(--ease), transform 0.5s var(--spring);
+  }
+  .toast.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .toast .live-dot { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: ping 2s var(--ease) infinite; }
+  .toast-text { min-width: 0; flex: 1; }
+  .toast-text.flip { animation: tflip 0.5s var(--spring); }
+  @keyframes tflip { 0% { opacity: 0; transform: translateY(-7px) rotateX(-38deg); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+  .toast-kicker { font-family: "IBM Plex Mono", monospace; font-size: 8.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); line-height: 1; margin-bottom: 3px; }
+  .toast-body { font-size: 12.5px; font-weight: 500; color: var(--ink); line-height: 1.2; }
+  .toast-body .soft { color: var(--ink-faint); font-weight: 400; }
 
   .days { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--seg-bg); border-radius: 15px; padding: 4px; margin: 26px 0 6px; position: relative; transition: background 0.5s var(--ease); }
   .seg-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 6); background: var(--seg-active); border-radius: 11px; box-shadow: var(--seg-shadow); transition: transform 0.5s var(--spring), background 0.5s var(--ease); z-index: 0; }
@@ -196,6 +204,13 @@
   </div>
 </div>
 
+<div class="toast-dock" id="toastDock">
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="live-dot"></span>
+    <div class="toast-text" id="toastText"><div class="toast-kicker" id="toastKicker"></div><div class="toast-body" id="toastBody"></div></div>
+  </div>
+</div>
+
 <div class="wrap">
   <div class="hero boot" id="hero">
     <div class="eyebrow">Year Three &middot; Software Development</div>
@@ -210,8 +225,6 @@
       Rosebank College Bloemfontein
     </div>
   </div>
-
-  <div id="statusHost" class="boot"></div>
 
   <nav class="days boot" id="days" aria-label="Select day"><div class="seg-pill" id="segPill"></div></nav>
   <div class="day-meta boot" id="dayMeta"><div class="day-title" id="dayTitle"></div><div class="day-count" id="dayCount"></div></div>
@@ -313,42 +326,67 @@
     return seq;
   }
 
-  /* ---------- status render ---------- */
+  /* ---------- live status -> short glance message (always about today) ---------- */
   let lastStatusState = null;
-  function statusHTML(){
-    const isToday = active === todayKey;
-    if(!isToday){
-      const items = SCHEDULE[active];
-      if(!items.length) return "";
-      const online = items.filter(i=>i.online).length;
-      return '<div class="day-summary"><div class="ds-left">'+items.length+' classes</div><div class="ds-right">'+items[0].start+' \u2013 '+items[items.length-1].end+(online?' \u00b7 '+online+' online':'')+'</div></div>';
-    }
-    const s = computeStatus(SCHEDULE[active], nowMin());
-    let h='<div class="now-panel">';
+  function toastMessage(){
+    const s = computeStatus(SCHEDULE[todayKey] || [], nowMin());
+    let where;
+    if(s.current) where = s.current.room ? s.current.room : (s.current.online ? "Online" : "");
+    else if(s.next) where = s.next.room ? s.next.room : (s.next.online ? "Online" : "");
     if(s.state==="inclass"){
-      h+=flag("In session")+'<div class="np-code">'+s.current.code+'</div>';
-      h+='<div class="np-meta"><b id="npCd">'+fmtDur(s.remaining)+'</b> left<span class="np-dot-sep"></span>'+s.current.start+' \u2013 '+s.current.end+'</div>';
-      h+=bar(Math.round(s.progress*100), s.current.start, s.current.end, false);
-      const c=[]; if(s.current.online)c.push('<span class="chip online">'+ICONS.online+'Online</span>');
-      if(s.current.room)c.push('<span class="chip">'+ICONS.room+s.current.room+'</span>');
-      if(s.current.lecturer)c.push('<span class="chip">'+ICONS.person+s.current.lecturer+'</span>');
-      h+='<div class="np-chips">'+c.join("")+'</div>';
-    } else if(s.state==="break"){
-      h+=flag("On break")+'<div class="np-code"><span class="soft">Next</span> '+s.next.code+'</div>';
-      h+='<div class="np-meta">starts in <b id="npCd">'+fmtDur(s.until)+'</b><span class="np-dot-sep"></span>'+s.next.start+'</div>';
-      h+=bar(Math.round(s.progress*100), s.prev.end, s.next.start, true);
-    } else if(s.state==="before"){
-      h+=flag("Up next")+'<div class="np-code">'+s.next.code+'</div>';
-      h+='<div class="np-meta">starts in <b id="npCd">'+fmtDur(s.until)+'</b><span class="np-dot-sep"></span>'+s.next.start+'</div>';
-    } else if(s.state==="done"){
-      h+=flag("Complete")+'<div class="np-code">That\u2019s a wrap</div><div class="np-meta">All '+s.count+' classes done for today</div>';
-    } else {
-      h+=flag("Today")+'<div class="np-code">Open day</div><div class="np-meta">No classes scheduled</div>';
+      const w = where ? ' \u00b7 <span class="soft">'+where+'</span>' : '';
+      return { kicker:"Now", body: s.current.code + w + ' \u00b7 <span class="soft">'+fmtDur(s.remaining)+' left</span>' };
     }
-    return h+'</div>';
+    if(s.state==="break"){
+      const w = where ? ' \u00b7 <span class="soft">'+where+'</span>' : '';
+      return { kicker:"On break", body: '<span class="soft">Next</span> '+s.next.code + w + ' \u00b7 <span class="soft">'+s.next.start+'</span>' };
+    }
+    if(s.state==="before"){
+      const w = where ? ' \u00b7 <span class="soft">'+where+'</span>' : '';
+      return { kicker:"Up next", body: s.next.code + w + ' \u00b7 <span class="soft">'+s.next.start+'</span>' };
+    }
+    if(s.state==="done"){
+      return { kicker:"Complete", body: 'That\u2019s a wrap \u00b7 <span class="soft">all done today</span>' };
+    }
+    return { kicker:"Today", body: 'Open day \u00b7 <span class="soft">no classes</span>' };
   }
-  function flag(t){ return '<div class="np-flag"><span class="live-dot"></span>'+t+'</div>'; }
-  function bar(pct,a,b,isBrk){ return '<div class="np-bar-wrap"><div class="np-bar-top"><span>'+a+'</span><span id="npPct">'+pct+'%</span><span>'+b+'</span></div><div class="np-track"><div class="np-fill'+(isBrk?' brk':'')+'" id="npFill" style="width:'+pct+'%"></div></div></div>'; }
+
+  const toastEl = document.getElementById("toast");
+  const toastDock = document.getElementById("toastDock");
+  const toastText = document.getElementById("toastText");
+  const toastKicker = document.getElementById("toastKicker");
+  const toastBody = document.getElementById("toastBody");
+  let toastHideTimer = null;
+
+  function paintToast(msg){
+    toastKicker.textContent = msg.kicker;
+    toastBody.innerHTML = msg.body;
+    // re-trigger the flip so the new content morphs in place
+    toastText.classList.remove("flip"); void toastText.offsetWidth; toastText.classList.add("flip");
+  }
+  function showToast(msg, hold){
+    if(!msg) return;
+    clearTimeout(toastHideTimer);
+    paintToast(msg);
+    toastEl.classList.add("show");
+    toastHideTimer = setTimeout(()=>{ toastEl.classList.remove("show"); }, hold || 3800);
+  }
+  function hideToast(){ clearTimeout(toastHideTimer); toastEl.classList.remove("show"); }
+  // single tap on the pill dismisses it early
+  toastEl.addEventListener("click", hideToast);
+
+  // double-tap anywhere in the dock's corner zone re-summons it for 4s (works even while hidden)
+  let lastTapT = 0;
+  window.addEventListener("pointerdown", (e)=>{
+    const r = toastDock.getBoundingClientRect();
+    const pad = 22;
+    const inZone = e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad;
+    if(!inZone){ lastTapT = 0; return; }
+    const now = Date.now();
+    if(now - lastTapT < 340){ lastTapT = 0; haptic(9); showToast(toastMessage(), 4000); }
+    else { lastTapT = now; }
+  }, true);
+
 
   function listHTML(){
     const items=SCHEDULE[active]; const isToday=active===todayKey;
@@ -392,8 +430,6 @@
     document.getElementById("dayCount").textContent = items.length ? items.length+(items.length===1?" class":" classes") : "No classes";
   }
 
-  const statusHost=document.getElementById("statusHost");
-
   /* ---------- coherent, height-animated swaps (interruptible transitions) ---------- */
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let animating=false;
@@ -426,13 +462,13 @@
     active=k; haptic(9);
     document.querySelectorAll(".day-btn").forEach(b=>b.classList.toggle("active", b.dataset.key===active));
     movePill();
-    if(reduced){ statusHost.innerHTML=statusHTML(); paintMeta(); list.innerHTML=listHTML(); bindCards(); lastStatusState=null; return; }
+    const backToToday = active===todayKey;
+    if(reduced){ paintMeta(); list.innerHTML=listHTML(); bindCards(); lastStatusState = backToToday ? computeStatus(SCHEDULE[active],nowMin()).state : null; if(backToToday) showToast(toastMessage()); return; }
     animating=true;
     paintMeta();
-    animateSwap(statusHost, ()=>{ statusHost.innerHTML=statusHTML(); }, null);
     animateSwap(list, ()=>{ list.innerHTML=listHTML(); bindCards(); }, dir);
-    lastStatusState=null;
-    setTimeout(()=>{ animating=false; }, 480);
+    lastStatusState = backToToday ? computeStatus(SCHEDULE[active],nowMin()).state : null;
+    setTimeout(()=>{ animating=false; if(backToToday) showToast(toastMessage()); }, 480);
   }
 
   /* ---------- segmented control ---------- */
@@ -494,47 +530,43 @@
   let ticking=false;
   window.addEventListener("scroll",()=>{ if(ticking)return; ticking=true; requestAnimationFrame(()=>{ navbar.classList.toggle("scrolled", window.scrollY>70); ticking=false; }); },{passive:true});
 
-  /* ---------- LIVE TICK: update numbers in place, never rebuild while idle ---------- */
+  /* ---------- LIVE TICK: glance toast on change, glide the live bar in place ---------- */
   function tick(){
     if(active!==todayKey || animating) return;
     const items=SCHEDULE[active]; if(!items.length) return;
     const s=computeStatus(items, nowMin());
-    // state category changed (class ended / break started) -> one gentle fade, rare
+    // state category changed (class ended / break started) -> pop a brief glance + move the live marker
     if(s.state !== lastStatusState){
       lastStatusState=s.state;
-      // only fade if this isn't the very first paint
       if(tick._init){
+        showToast(toastMessage());
         animating=true;
-        animateSwap(statusHost, ()=>{ statusHost.innerHTML=statusHTML(); }, null);
         animateSwap(list, ()=>{ list.innerHTML=listHTML(); bindCards(); }, null);
         setTimeout(()=>{ animating=false; }, 480);
       }
       return;
     }
-    // same state: glide the numbers only (CSS width transition smooths it)
-    let pct=0, cd=null;
-    if(s.state==="inclass"){ pct=Math.round(s.progress*100); cd=fmtDur(s.remaining); const lp=document.getElementById("liveProg"); if(lp) lp.style.width=pct+"%"; }
-    else if(s.state==="break"){ pct=Math.round(s.progress*100); cd=fmtDur(s.until); }
-    else if(s.state==="before"){ cd=fmtDur(s.until); }
-    const f=document.getElementById("npFill"); if(f) f.style.width=pct+"%";
-    const pe=document.getElementById("npPct"); if(pe) pe.textContent=pct+"%";
-    const ce=document.getElementById("npCd"); if(ce && cd!==null) ce.textContent=cd;
+    // same state: just glide the live card's progress fill (CSS width transition smooths it)
+    if(s.state==="inclass"){ const lp=document.getElementById("liveProg"); if(lp) lp.style.width=Math.round(s.progress*100)+"%"; }
   }
 
   /* ---------- boot ---------- */
   function boot(){
     movePill(); paintMeta();
-    statusHost.innerHTML=statusHTML();
     list.innerHTML=listHTML(); bindCards();
     lastStatusState = (active===todayKey) ? computeStatus(SCHEDULE[active], nowMin()).state : null;
+    // pre-fill the pill (kept hidden) so its docked footprint + double-tap zone are correct
+    { const m = toastMessage(); toastKicker.textContent = m.kicker; toastBody.innerHTML = m.body; }
     // single coherent entrance
     requestAnimationFrame(()=>{
-      ["hero","statusHost","days","dayMeta","stage","hint","foot"].forEach((id,i)=>{
+      ["hero","days","dayMeta","stage","hint","foot"].forEach((id,i)=>{
         const el=document.getElementById(id);
         setTimeout(()=>{ el.classList.remove("boot"); el.classList.add("booted"); }, 40*i);
       });
     });
     tick._init=true;
+    // brief glance once the entrance settles
+    setTimeout(()=>showToast(toastMessage(), 4200), 640);
     setInterval(tick, 15000);
   }
   boot();
