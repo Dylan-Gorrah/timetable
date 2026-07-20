@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Year 3 Timetable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f1e8;
+    --card: #fdfaf4;
+    --card-border: rgba(74, 58, 44, 0.08);
+    --ink: #2b2118;
+    --ink-soft: #6d5c4c;
+    --ink-faint: #a3937f;
+    --accent: #8a5a33;
+    --chip-bg: rgba(74, 58, 44, 0.06);
+    --seg-bg: rgba(74, 58, 44, 0.07);
+    --seg-active: #fdfaf4;
+    --shadow: 0 1px 2px rgba(43, 33, 24, 0.04), 0 8px 24px rgba(43, 33, 24, 0.06);
+    --seg-shadow: 0 1px 4px rgba(43, 33, 24, 0.12), 0 4px 12px rgba(43, 33, 24, 0.06);
+    --online: #5d6e4e;
+    --online-bg: rgba(93, 110, 78, 0.10);
+    --now: #8a5a33;
+    --glass: rgba(246, 241, 232, 0.72);
+    --grain-opacity: 0.35;
+  }
+  [data-theme="dark"] {
+    --bg: #171310;
+    --card: #211b16;
+    --card-border: rgba(240, 230, 214, 0.07);
+    --ink: #f0e6d6;
+    --ink-soft: #b3a48f;
+    --ink-faint: #7d7060;
+    --accent: #c99b6d;
+    --chip-bg: rgba(240, 230, 214, 0.06);
+    --seg-bg: rgba(240, 230, 214, 0.06);
+    --seg-active: #2b241d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.30);
+    --seg-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+    --online: #9db184;
+    --online-bg: rgba(157, 177, 132, 0.12);
+    --now: #c99b6d;
+    --glass: rgba(23, 19, 16, 0.72);
+    --grain-opacity: 0.25;
+  }
+
+  /* iOS spring curves */
+  :root {
+    --spring: cubic-bezier(0.32, 1.4, 0.42, 1);
+    --spring-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-ios: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  /* kill all scrollbars everywhere */
+  * { scrollbar-width: none; -ms-overflow-style: none; }
+  *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: "Instrument Sans", -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100dvh;
+    transition: background 0.4s var(--ease-ios), color 0.4s var(--ease-ios);
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.32 0 0 0 0 0.24 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- frosted sticky nav ---------- */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--glass);
+    -webkit-backdrop-filter: saturate(1.6) blur(20px);
+    backdrop-filter: saturate(1.6) blur(20px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s var(--ease-ios), background 0.4s var(--ease-ios);
+    padding-top: env(safe-area-inset-top);
+  }
+  .navbar.scrolled { border-bottom-color: var(--card-border); }
+  .navbar-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+  }
+  .nav-title {
+    font-family: "Fraunces", serif;
+    font-size: 17px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.28s var(--ease-ios), transform 0.28s var(--spring-soft);
+  }
+  .navbar.scrolled .nav-title { opacity: 1; transform: translateY(0); }
+
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 10px 20px calc(56px + env(safe-area-inset-bottom));
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- large title ---------- */
+  .hero { margin-bottom: 4px; }
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: "Fraunces", serif;
+    font-optical-sizing: auto;
+    font-weight: 500;
+    font-size: 31px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .sub {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ---------- theme toggle ---------- */
+  .toggle {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: background 0.4s var(--ease-ios), transform 0.35s var(--spring), color 0.4s var(--ease-ios);
+  }
+  .toggle.pressed { transform: scale(0.85); }
+  .toggle .icon-sun, .toggle .icon-moon { grid-area: 1 / 1; transition: opacity 0.3s var(--ease-ios), transform 0.45s var(--spring); }
+  [data-theme="light"] .icon-sun { opacity: 0; transform: rotate(90deg) scale(0.4); }
+  [data-theme="light"] .icon-moon { opacity: 1; transform: rotate(0) scale(1); }
+  [data-theme="dark"] .icon-sun { opacity: 1; transform: rotate(0) scale(1); }
+  [data-theme="dark"] .icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+
+  /* ---------- segmented control with sliding pill ---------- */
+  .days {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    background: var(--seg-bg);
+    border-radius: 16px;
+    padding: 4px;
+    margin: 24px 0 6px;
+    position: relative;
+    transition: background 0.4s var(--ease-ios);
+  }
+  .seg-pill {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 6);
+    background: var(--seg-active);
+    border-radius: 12px;
+    box-shadow: var(--seg-shadow);
+    transition: transform 0.45s var(--spring), background 0.4s var(--ease-ios);
+    z-index: 0;
+  }
+  .day-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    font-family: "Instrument Sans", sans-serif;
+    padding: 10px 0 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: var(--ink-faint);
+    transition: color 0.3s var(--ease-ios), transform 0.3s var(--spring);
+    min-height: 48px;
+    position: relative;
+    z-index: 1;
+    touch-action: manipulation;
+  }
+  .day-btn:active { transform: scale(0.90); }
+  .day-btn .d-name { font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; }
+  .day-btn .d-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+  .day-btn .d-dot.empty { opacity: 0; }
+  .day-btn.active { color: var(--ink); }
+  .day-btn.today:not(.active) { color: var(--accent); }
+
+  .day-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 14px 4px 12px;
+  }
+  .day-title { font-family: "Fraunces", serif; font-size: 21px; font-weight: 500; }
+  .day-count {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* ---------- swipeable stage ---------- */
+  .stage {
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y;
+    margin: 0 -20px;
+    padding: 0 20px;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    will-change: transform, opacity;
+  }
+  .list.slide-out-left  { animation: outL 0.18s var(--ease-ios) forwards; }
+  .list.slide-out-right { animation: outR 0.18s var(--ease-ios) forwards; }
+  .list.slide-in-left   { animation: inL 0.38s var(--spring-soft); }
+  .list.slide-in-right  { animation: inR 0.38s var(--spring-soft); }
+  @keyframes outL { to { opacity: 0; transform: translateX(-28px); } }
+  @keyframes outR { to { opacity: 0; transform: translateX(28px); } }
+  @keyframes inL  { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes inR  { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: translateX(0); } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    display: flex;
+    gap: 16px;
+    animation: rise 0.45s var(--spring-soft) backwards;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s var(--ease-ios), border-color 0.4s var(--ease-ios), transform 0.35s var(--spring);
+    cursor: default;
+  }
+  .card.pressed { transform: scale(0.97); }
+  .card:nth-child(1) { animation-delay: 0.02s; }
+  .card:nth-child(2) { animation-delay: 0.06s; }
+  .card:nth-child(3) { animation-delay: 0.10s; }
+  .card:nth-child(4) { animation-delay: 0.14s; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .list { animation: none !important; }
+    * { transition-duration: 0.01ms !important; }
+  }
+
+  .time-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+    width: 52px;
+    padding-top: 2px;
+  }
+  .t-start { font-family: "IBM Plex Mono", monospace; font-size: 14px; font-weight: 500; color: var(--ink); }
+  .t-end { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--ink-faint); }
+  .t-line {
+    flex: 1;
+    width: 2px;
+    min-height: 14px;
+    margin: 6px 6px 0 0;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, var(--accent) 0%, transparent 100%);
+    opacity: 0.35;
+  }
+
+  .card-body { flex: 1; min-width: 0; }
+  .code { font-family: "Fraunces", serif; font-size: 18px; font-weight: 600; letter-spacing: 0.01em; margin-bottom: 2px; }
+  .duration {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--chip-bg);
+    border-radius: 9px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: background 0.4s var(--ease-ios);
+  }
+  .chip svg { flex-shrink: 0; opacity: 0.75; }
+  .chip.online { background: var(--online-bg); color: var(--online); }
+
+  .card.now { border-color: var(--accent); }
+  .card.now::after {
+    content: "NOW";
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: var(--card);
+    background: var(--now);
+    padding: 4px 8px;
+    border-radius: 7px;
+    animation: pulse 2.4s var(--ease-ios) infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  .free {
+    background: var(--card);
+    border: 1px dashed var(--card-border);
+    border-radius: 20px;
+    padding: 44px 24px;
+    text-align: center;
+    animation: rise 0.45s var(--spring-soft) backwards;
+    transition: background 0.4s var(--ease-ios);
+  }
+  .free svg { color: var(--ink-faint); margin-bottom: 14px; }
+  .free-title { font-family: "Fraunces", serif; font-size: 19px; font-weight: 500; margin-bottom: 5px; }
+  .free-sub { font-size: 13px; color: var(--ink-soft); }
+
+  .swipe-hint {
+    margin-top: 18px;
+    text-align: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    opacity: 0.8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  footer {
+    margin-top: 30px;
+    text-align: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* hidden haptic switch */
+  .haptic-label {
+    position: fixed;
+    top: -200px;
+    left: -200px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- hidden switch input: toggling it fires the iOS Taptic Engine (Safari 17.4 - 26.4) -->
+<label class="haptic-label" id="hapticLabel" aria-hidden="true">
+  <input type="checkbox" switch id="hapticSwitch" tabindex="-1">
+</label>
+
+<div class="navbar" id="navbar">
+  <div class="navbar-inner">
+    <div class="nav-title">Timetable</div>
+    <button class="toggle" id="toggle" aria-label="Toggle dark mode">
+      <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Semester Timetable &mdash; Year 3</div>
+    <h1>Software<br><em>Development</em></h1>
+    <div class="sub">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      Rosebank College Bloemfontein &middot; 97 St Andrews St
+    </div>
+  </div>
+
+  <nav class="days" id="days" aria-label="Select day">
+    <div class="seg-pill" id="segPill"></div>
+  </nav>
+  <div class="day-meta">
+    <div class="day-title" id="dayTitle"></div>
+    <div class="day-count" id="dayCount"></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="list" id="list"></div>
+  </div>
+
+  <div class="swipe-hint">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    Swipe to change day
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+  </div>
+
+  <footer>Diploma in IT &middot; 2026</footer>
+</div>
+
+<script>
+  const ICONS = {
+    room: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>',
+    person: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
+    online: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="0.5" fill="currentColor"/></svg>',
+    cup: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a3 3 0 0 1 0 6h-1"/><path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8Z"/><path d="M7 2v2M11 2v2M15 2v2"/></svg>'
+  };
+
+  const SCHEDULE = {
+    Mon: [
+      { code: "XISD6329", start: "10:00", end: "10:50", room: "LC4", lecturer: "RM" },
+      { code: "APPR6312", start: "12:00", end: "13:50", room: "FF7", lecturer: "T Mofokeng" },
+      { code: "OPSC6312", start: "14:00", end: "14:50", room: "FF7", lecturer: "Mr. Ntsioa" },
+      { code: "SQAT6322", start: "15:00", end: "15:50", room: "FF7", lecturer: "Mr. Ntsioa" }
+    ],
+    Tue: [],
+    Wed: [
+      { code: "OPSC6312", start: "10:00", end: "11:50", room: "LC4", lecturer: "Mr. Ntsioa" },
+      { code: "SQAT6322", start: "12:00", end: "13:50", room: "LC4", lecturer: "Mr. Ntsioa" },
+      { code: "XISD6329", start: "14:00", end: "15:50", room: null, lecturer: "RM" },
+      { code: "APPR6312", start: "16:00", end: "16:50", room: null, lecturer: "T Mofokeng", online: true }
+    ],
+    Thu: [],
+    Fri: [
+      { code: "XISD6329", start: "09:00", end: "09:50", room: null, lecturer: "RM" },
+      { code: "OPSC6312", start: "10:00", end: "10:50", room: null, lecturer: "Mr. Ntsioa", online: true },
+      { code: "SQAT6322", start: "11:00", end: "11:50", room: null, lecturer: "Mr. Ntsioa", online: true },
+      { code: "APPR6312", start: "12:00", end: "12:50", room: null, lecturer: "T Mofokeng" }
+    ],
+    Sat: []
+  };
+
+  const DAY_NAMES = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" };
+  const KEYS = Object.keys(SCHEDULE);
+
+  /* ---------- haptics ---------- */
+  /* iOS Safari 17.4-26.4: clicking a label wrapping <input type=checkbox switch> fires the Taptic Engine */
+  const hapticLabel = document.getElementById("hapticLabel");
+  const canVibrate = "vibrate" in navigator;
+  function haptic(pattern) {
+    try {
+      if (canVibrate) { navigator.vibrate(pattern || 10); return; }
+      hapticLabel.click();
+    } catch (e) { /* silent */ }
+  }
+  function hapticConfirm() {
+    haptic([10, 40, 10]);
+    if (!canVibrate) setTimeout(() => { try { hapticLabel.click(); } catch(e){} }, 120);
+  }
+
+  /* ---------- theme ---------- */
+  const root = document.documentElement;
+  let theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  root.setAttribute("data-theme", theme);
+  const toggleBtn = document.getElementById("toggle");
+  toggleBtn.addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", theme);
+    hapticConfirm();
+    toggleBtn.classList.add("pressed");
+    setTimeout(() => toggleBtn.classList.remove("pressed"), 180);
+  });
+
+  /* ---------- state ---------- */
+  const jsDay = new Date().getDay();
+  const todayKey = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][jsDay];
+  let active = KEYS.includes(todayKey) ? todayKey : "Mon";
+  let animating = false;
+
+  function mins(t) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
+  function durLabel(s, e) { return (mins(e) - mins(s)) >= 100 ? "Double period" : "Single period"; }
+  function isNow(s, e) {
+    const n = new Date();
+    const cur = n.getHours() * 60 + n.getMinutes();
+    return cur >= mins(s) && cur <= mins(e);
+  }
+
+  /* ---------- segmented control ---------- */
+  const daysNav = document.getElementById("days");
+  const segPill = document.getElementById("segPill");
+  KEYS.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "day-btn" + (k === todayKey ? " today" : "");
+    b.dataset.key = k;
+    b.innerHTML = '<span class="d-name">' + k + '</span><span class="d-dot ' + (SCHEDULE[k].length ? "" : "empty") + '"></span>';
+    b.addEventListener("click", () => selectDay(k));
+    daysNav.appendChild(b);
+  });
+
+  function movePill() {
+    const idx = KEYS.indexOf(active);
+    segPill.style.transform = "translateX(" + (idx * 100) + "%)";
+  }
+
+  function selectDay(k, fromSwipe) {
+    if (k === active || animating) return;
+    const dir = KEYS.indexOf(k) > KEYS.indexOf(active) ? "left" : "right";
+    active = k;
+    haptic(8);
+    movePill();
+    transitionList(dir);
+  }
+
+  /* ---------- render with slide transitions ---------- */
+  const list = document.getElementById("list");
+
+  function transitionList(dir) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) { render(); return; }
+    animating = true;
+    list.className = "list slide-out-" + dir;
+    setTimeout(() => {
+      render();
+      list.className = "list slide-in-" + (dir === "left" ? "left" : "right");
+      setTimeout(() => { list.className = "list"; animating = false; }, 400);
+    }, 170);
+  }
+
+  function render() {
+    document.querySelectorAll(".day-btn").forEach(b => b.classList.toggle("active", b.dataset.key === active));
+    const items = SCHEDULE[active];
+    const isToday = active === todayKey;
+    document.getElementById("dayTitle").textContent = DAY_NAMES[active] + (isToday ? " \u00b7 Today" : "");
+    document.getElementById("dayCount").textContent = items.length ? items.length + (items.length === 1 ? " class" : " classes") : "No classes";
+
+    list.innerHTML = "";
+
+    if (!items.length) {
+      list.innerHTML =
+        '<div class="free">' + ICONS.cup +
+        '<div class="free-title">Nothing scheduled</div>' +
+        '<div class="free-sub">Open day. Client work, study, or coffee.</div></div>';
+      return;
+    }
+
+    items.forEach(c => {
+      const now = isToday && isNow(c.start, c.end);
+      const chips = [];
+      if (c.online) chips.push('<span class="chip online">' + ICONS.online + 'Online</span>');
+      if (c.room) chips.push('<span class="chip">' + ICONS.room + c.room + '</span>');
+      if (c.lecturer) chips.push('<span class="chip">' + ICONS.person + c.lecturer + '</span>');
+
+      const card = document.createElement("article");
+      card.className = "card" + (now ? " now" : "");
+      card.innerHTML =
+        '<div class="time-rail"><span class="t-start">' + c.start + '</span><span class="t-end">' + c.end + '</span><span class="t-line"></span></div>' +
+        '<div class="card-body"><div class="code">' + c.code + '</div>' +
+        '<div class="duration">' + durLabel(c.start, c.end) + '</div>' +
+        '<div class="chips">' + chips.join("") + '</div></div>';
+
+      /* press-down spring */
+      card.addEventListener("touchstart", () => { card.classList.add("pressed"); haptic(5); }, { passive: true });
+      card.addEventListener("touchend", () => card.classList.remove("pressed"), { passive: true });
+      card.addEventListener("touchcancel", () => card.classList.remove("pressed"), { passive: true });
+      card.addEventListener("mousedown", () => card.classList.add("pressed"));
+      card.addEventListener("mouseup", () => card.classList.remove("pressed"));
+      card.addEventListener("mouseleave", () => card.classList.remove("pressed"));
+
+      list.appendChild(card);
+    });
+  }
+
+  /* ---------- swipe gestures ---------- */
+  const stage = document.getElementById("stage");
+  let sx = 0, sy = 0, tracking = false;
+  stage.addEventListener("touchstart", e => {
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+  stage.addEventListener("touchend", e => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx) * 0.8) return;
+    const idx = KEYS.indexOf(active);
+    if (dx < 0 && idx < KEYS.length - 1) selectDay(KEYS[idx + 1], true);
+    else if (dx > 0 && idx > 0) selectDay(KEYS[idx - 1], true);
+  }, { passive: true });
+
+  /* ---------- collapsing nav title ---------- */
+  const navbar = document.getElementById("navbar");
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      navbar.classList.toggle("scrolled", window.scrollY > 70);
+      ticking = false;
+    });
+  }, { passive: true });
+
+  movePill();
+  render();
+</script>
+</body>
+</html>
